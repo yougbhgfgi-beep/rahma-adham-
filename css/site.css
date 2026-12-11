@@ -2520,3 +2520,12 @@ body.finale-mode .bg__photo {
     opacity: 0.26;
   }
 }
+
+/* Latin names — use the elegant Latin face */
+.hero__names,
+.finale__names {
+  font-family: var(--latin);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
