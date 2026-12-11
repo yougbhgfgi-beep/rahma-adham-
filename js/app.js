@@ -786,7 +786,9 @@
       }
       video.addEventListener("ended", onVideoFinished);
       video.addEventListener("pause", function () {
-        if (video.ended) onVideoFinished();
+        // Also re-arm when the user pauses the video by hand, so the
+        // song comes back as soon as they touch the screen.
+        if (resumeAfterVideo) onVideoFinished();
       });
     });
   }
