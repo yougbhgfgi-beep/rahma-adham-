@@ -127,6 +127,7 @@
     renderMemories();
     bindDates();
     setupMusic();
+    setupVideoAudio();
     setupMemories();
     setupTeddy();
 
@@ -717,6 +718,77 @@
     } catch (err) {
       /* the first gesture will start it */
     }
+  }
+
+  /* ==========================================================
+     VIDEO ↔ MUSIC
+     While a video is playing the song pauses (no overlapping
+     sound). Once the video ends, the song resumes from the same
+     spot on the next touch / scroll.
+     ========================================================== */
+  function setupVideoAudio() {
+    const videos = Array.prototype.slice.call(document.querySelectorAll("video"));
+    if (!videos.length) return;
+
+    let resumeAfterVideo = false;
+    let gestureEvents = null;
+    const resumeEvents = ["pointerdown", "touchstart", "keydown", "scroll"];
+
+    function resumeOnGesture(event) {
+      if (!resumeAfterVideo) return;
+      if (videos.some(function (v) { return !v.paused && !v.ended; })) return;
+      // A tap on a video is meant for the video, not for the song.
+      if (event && event.target && event.target.closest && event.target.closest("video, .video-card")) return;
+      resumeAfterVideo = false;
+      removeResumeListeners();
+      try {
+        Promise.resolve(window.MusicEngine.play())
+          .then(function (ok) {
+            if (ok) markMusicStarted();
+          })
+          .catch(function () {});
+      } catch (err) {
+        /* the next touch will try again */
+      }
+    }
+
+    function addResumeListeners() {
+      if (gestureEvents) return;
+      gestureEvents = resumeEvents.slice();
+      gestureEvents.forEach(function (name) {
+        document.addEventListener(name, resumeOnGesture, { capture: true, passive: true });
+      });
+    }
+
+    function removeResumeListeners() {
+      if (!gestureEvents) return;
+      gestureEvents.forEach(function (name) {
+        document.removeEventListener(name, resumeOnGesture, true);
+      });
+      gestureEvents = null;
+    }
+
+    videos.forEach(function (video) {
+      video.addEventListener("play", function () {
+        // Only one video at a time: no two videos talking over each other.
+        videos.forEach(function (other) {
+          if (other !== video && !other.paused) other.pause();
+        });
+        if (window.MusicEngine.isPlaying) {
+          resumeAfterVideo = true;
+          window.MusicEngine.pause();
+          updateMusicUI();
+        }
+      });
+
+      function onVideoFinished() {
+        if (resumeAfterVideo) addResumeListeners();
+      }
+      video.addEventListener("ended", onVideoFinished);
+      video.addEventListener("pause", function () {
+        if (video.ended) onVideoFinished();
+      });
+    });
   }
 
   /* ==========================================================
