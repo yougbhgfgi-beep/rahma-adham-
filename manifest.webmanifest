@@ -1,0 +1,27 @@
+{
+  "name": "Adham & Rahma — سامحيني يا رحمة",
+  "short_name": "Adham ♥ Rahma",
+  "description": "رسالة اعتذار من أدهم لرحمة… من قلبه، ومن كل حتة فيه.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7fa",
+  "theme_color": "#FCE4EC",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
